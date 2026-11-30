@@ -306,6 +306,13 @@ circuit.
 Every value that reaches the ledger passes an explicit `disclose()` (72 in the contract); the Compact
 compiler rejects any other path from private data to public state.
 
+**Midnight's two ledgers, as BonaFide uses them.** The public ledger holds the contract state in
+the table above. Everything private stays with its owner and enters a transaction only through the
+contract's witnesses, inside a zero-knowledge proof made by a proof server on that owner's machine:
+the market maker's engagement and profile secrets, its wallets, terms and salts, and each day's
+leaves and depth series, kept in its local witness store. The bond lives on Midnight's shielded
+side: a shielded coin the contract holds and later sends back to the market maker or to the client.
+
 ## Try it
 
 **On the live site, no install:** [bonafide-v2.vercel.app](https://bonafide-v2.vercel.app).
