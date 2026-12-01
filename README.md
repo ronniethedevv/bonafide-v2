@@ -14,6 +14,7 @@
 
 **[Live site](https://bonafide-v2.vercel.app)** ·
 **[The live engagement, read from the chain](https://bonafide-v2.vercel.app/engagement/7e3dc4334ee06ebdd7c6fdb929ebd8ef7ccadc8b1e772edfef39d44aebc2b046)** ·
+**[The contract on Midnight Explorer](https://preview.midnightexplorer.com/contracts/4ff2c93db78baabc96e66b58eb4890f2ab2d7a7fc3f8930b6a89395de7f9a634)** ·
 **[A market maker's profile](https://bonafide-v2.vercel.app/mm/vega-mm)** ·
 **[Tear sheet](https://bonafide-v2.vercel.app/mm/vega-mm/tear-sheet)** ·
 **[Demo guide](DEMO.md)** ·
@@ -21,6 +22,13 @@
 **How-to: [market maker](docs/guide-market-maker.md), [client](docs/guide-client.md)** ·
 **[Built on Midnight](specs/BUILT_ON_MIDNIGHT.md)** ·
 **[Specifications](specs/README.md)**
+
+**Built for** the Midnight Buildathon on AKINDO, Wave 3 · **Network** Midnight Preview (ledger 9) ·
+**Builder** [@ronniethedevv](https://github.com/ronniethedevv) · **License** Apache-2.0
+
+> Of 150 major crypto protocols studied in April 2026, one published its market-making terms
+> (Novora, reported by ForkLog and HTX News). BonaFide v2 lets a market maker prove it kept those
+> terms without publishing them.
 
 Token projects hand market makers inventory, loans and fees, and then have to take their word for
 the result. A market maker cannot prove it delivered without showing its wallets, balances and
@@ -31,12 +39,27 @@ selling and no self-dealing volume. Every figure is checked against a public, de
 on-chain DEX activity that anyone can rebuild. The client sees each day's result, the public sees a
 record of completed engagements, and nobody sees the wallets, the terms or the books.
 
+**It is running, not mocked.** A 30-day engagement on the VIRTUAL/USDC pool on Base has been live
+on Midnight Preview since 24 November. Each day is attested, proven in zero knowledge and settled,
+and each settled day's share of the bond is released on schedule.
+
+**The fastest way to judge it needs no wallet and no install:**
+
+1. Open [the live engagement](https://bonafide-v2.vercel.app/engagement/7e3dc4334ee06ebdd7c6fdb929ebd8ef7ccadc8b1e772edfef39d44aebc2b046). The page reads the contract through Midnight's public indexer on
+   every visit: each day's attested root, proven uptime, settlement and release.
+2. Open [the same contract on Midnight Explorer](https://preview.midnightexplorer.com/contracts/4ff2c93db78baabc96e66b58eb4890f2ab2d7a7fc3f8930b6a89395de7f9a634) and match the latest calls (`publishRoot`,
+   `proveEpoch`, `settleEpoch`, `releaseEpoch`) to the block heights in the tables below.
+3. Optional, with the repository cloned: `pnpm --filter @mmr/dapp check-deployment` compares the
+   verifier keys on chain with a local build of this source.
+
 **Contents:** [On Midnight](#on-midnights-preview-testnet) ·
 [Why privacy is the requirement](#why-privacy-is-the-requirement) ·
 [How it works](#how-it-works) · [What the proofs check](#what-the-proofs-check) ·
 [What is private, what is public](#what-stays-private-what-is-public-and-why) ·
 [Try it](#try-it) · [Tests](#tests) · [Scope and limits](#scope-and-limits) ·
-[Repository layout](#repository-layout) · [Who it is for](#who-it-is-for-and-how-it-sustains-itself) ·
+[Buildathon requirements](#how-bonafide-meets-the-buildathon-requirements) ·
+[What was built in Wave 3](#what-was-built-in-wave-3) · [Repository layout](#repository-layout) ·
+[Who it is for](#who-it-is-for-and-how-it-sustains-itself) ·
 [Roadmap](#roadmap) · [License](#license)
 
 ## On Midnight's Preview testnet
@@ -456,6 +479,39 @@ package and runs every test against the compiled circuits; a missing build fails
   GitHub Actions' scheduler ([`.github/workflows/daily-index.yml`](.github/workflows/daily-index.yml)).
 - **Fees:** the market maker pays its own DUST; there is no fee sponsor yet.
 
+## How BonaFide meets the Buildathon requirements
+
+| Requirement | Where it is met |
+|---|---|
+| A Compact contract that compiles | [`epoch_proof.compact`](packages/contracts/src/epoch_proof.compact), 12 circuits, compiled with Compact 0.36.1 in CI on every change and deployed to Preview |
+| Meaningful Midnight functionality | Zero-knowledge proofs of daily delivery, a shielded bond held and paid out by the contract, explicit `disclose()` on every public value, attester voting, and a nullified public track record |
+| Private state and the dual-ledger model | [What stays private, what is public, and why](#what-stays-private-what-is-public-and-why) |
+| Public repository with the `midnightntwrk` topic | This repository |
+| README: project, setup, architecture, Midnight integration, how to evaluate | This file: [How it works](#how-it-works), [Try it](#try-it), [On Midnight](#on-midnights-preview-testnet) |
+| Slide deck | [`docs/deck/bonafide-v2-deck.pdf`](docs/deck/bonafide-v2-deck.pdf) |
+| Tests that pass | [Tests](#tests): 558, all run in CI |
+| Apache-2.0 | [`LICENSE`](LICENSE) |
+
+## What was built in Wave 3
+
+Work began on 18 October 2026 with the specifications, the Merkle core, the deterministic indexer
+and first contract sketches. Everything below was built after Wave 3 opened on 3 November:
+
+- The contract moved to Compact 0.36.1 and ledger 9, was reviewed and fixed, and was deployed to
+  Preview with all 12 circuits; CI now compiles it and runs every contract test.
+- The live engagement on real Base data: the daily index on the VIRTUAL/USDC pool with a balance
+  check on every change, attester votes, and daily proofs, settlements, releases and automatic
+  defaults, run by a scheduled job.
+- The client's side: opening sealed terms, checking wallet ownership, accepting, and checking the
+  engagement on Midnight before sending the loan.
+- The market maker's side: the registration wizard, wallet-ownership signatures, the local agent,
+  and its own Midnight commands, including the void path proven on chain.
+- The live engagement page, profiles read from the contract's counters, the tear sheet, the guides,
+  the demo video and the deck.
+
+Midnight's own packages (`compact-runtime`, Midnight.js, the wallet SDK) are used as published and
+unmodified.
+
 ## Repository layout
 
 | Path | What |
@@ -513,7 +569,8 @@ second option. Neither is built; the next waves focus on the trust model first.
 
 ## License
 
-Apache-2.0 ([LICENSE](LICENSE)).
+Apache-2.0 ([LICENSE](LICENSE)). Midnight's `compact-runtime` and Midnight.js packages are also
+Apache-2.0 and are used unmodified.
 
 Built for the Midnight Buildathon on Midnight's tools: the Compact compiler, `compact-runtime`,
 Midnight.js, the wallet SDK and the proof server, running against Midnight's public Preview node and
